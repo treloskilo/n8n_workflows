@@ -1,0 +1,82 @@
+{
+  "updatedAt": "2026-12-01T14:06:35.684Z",
+  "createdAt": "2026-12-01T14:06:35.684Z",
+  "id": "cPyMnH3PT3kqpIPZ",
+  "name": "Yahoo sender emails to two Gmail addresses",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "options": {
+          "customEmailConfig": "[\"UNSEEN\", [\"FROM\", \"myschool-info@sch.gr\"]]",
+          "forceReconnect": 10
+        }
+      },
+      "id": "d915f1d2-869c-4ab5-8524-bf217f2b98bc",
+      "name": "Yahoo IMAP Trigger",
+      "type": "n8n-nodes-base.emailReadImap",
+      "typeVersion": 2,
+      "position": [
+        -224,
+        -128
+      ],
+      "credentials": {
+        "imap": {
+          "id": "zPJe7Bq0fQmFVMXz",
+          "name": "Yahoo"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sendTo": "first.address@gmail.com, second.address@gmail.com",
+        "subject": "=Fwd: {{ $json.subject }}",
+        "message": "={{ '<p><b>Original sender:</b> ' + $json.from + '<br><b>Date:</b> ' + $json.date + '</p><hr>' + ($json.textHtml || $json.textPlain) }}",
+        "options": {}
+      },
+      "id": "0b83f81f-f02a-4a29-a172-b39fdf8cab85",
+      "name": "Send to Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        96,
+        -128
+      ],
+      "webhookId": "7d03b646-7257-4673-b0ef-e2b7d1feb767"
+    }
+  ],
+  "connections": {
+    "Yahoo IMAP Trigger": {
+      "main": [
+        [
+          {
+            "node": "Send to Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": null,
+  "pinData": {},
+  "versionId": "0439b0a2-a5b0-42d7-b801-3b6e8b544ab3",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-12-01T14:06:35.695Z",
+      "createdAt": "2026-12-01T14:06:35.695Z",
+      "role": "workflow:owner",
+      "workflowId": "cPyMnH3PT3kqpIPZ",
+      "projectId": "7jNXHgiAtPda1pR0"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
