@@ -1,0 +1,311 @@
+{
+  "updatedAt": "2026-12-17T18:20:59.011Z",
+  "createdAt": "2026-12-17T18:02:45.941Z",
+  "id": "uhT6yjF60r0qWeU8",
+  "name": "Working_Youtube_SerpApi_Folder",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -240
+      ],
+      "id": "4b999beb-73a7-439e-8a53-863b32b22e5f",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "54e15a3e-d400-4b7f-a19d-099046eaf5c7",
+              "name": "search",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -480,
+        -208
+      ],
+      "id": "ddda7576-8934-4dbf-aa24-36cdfab1d80c",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "operation": "youtube",
+        "search_query": "={{ $('Edit Fields').item.json.search }}",
+        "additionalFields": {},
+        "requestOptions": {}
+      },
+      "type": "n8n-nodes-serpapi.serpApi",
+      "typeVersion": 1,
+      "position": [
+        144,
+        -208
+      ],
+      "id": "59778afa-25e5-4422-be24-13ffa3a9b8b5",
+      "name": "Youtube search",
+      "retryOnFail": true,
+      "credentials": {
+        "serpApi": {
+          "id": "cbeg6B9GGeKg2E6D",
+          "name": "SerpApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const input = $input.first().json;\n\nif (!input.video_results || input.video_results.length === 0) {\n  console.log('ERROR: No video_results found!');\n  return [];\n}\n\n// Convert \"3 days ago\" → timestamp\nfunction convertToTimestamp(relativeStr) {\n  if (!relativeStr) return 0; // treat unknown as VERY OLD\n\n  const parts = relativeStr.toLowerCase().split(\" \");\n  const num = parseInt(parts[0], 10);\n  const unit = parts[1];\n\n  if (isNaN(num)) return 0; // treat invalid as very old\n\n  const now = Date.now();\n  let ms = 0;\n\n  if (unit.startsWith(\"minute\")) ms = num * 60 * 1000;\n  else if (unit.startsWith(\"hour\")) ms = num * 60 * 60 * 1000;\n  else if (unit.startsWith(\"day\")) ms = num * 24 * 60 * 60 * 1000;\n  else if (unit.startsWith(\"week\")) ms = num * 7 * 24 * 60 * 60 * 1000;\n  else if (unit.startsWith(\"month\")) ms = num * 30 * 24 * 60 * 60 * 1000;\n  else if (unit.startsWith(\"year\")) ms = num * 365 * 24 * 60 * 60 * 1000;\n  else return 0; // unexpected format → treat as old\n\n  return now - ms;\n}\n\nlet videos = input.video_results.map(v => ({\n  title: v.title || \"\",\n  link: v.link || \"\",\n  channel: v.channel?.name || \"\",\n  publishedDate: v.published_date || \"\",\n  timestamp: convertToTimestamp(v.published_date)\n}));\n\n// Sort so LARGER timestamp (NEWEST) comes first\nvideos = videos.sort((a, b) => b.timestamp - a.timestamp);\n\nconsole.log(`Extracted and sorted ${videos.length} videos`);\n\nreturn videos.map(v => ({ json: v }));\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        352,
+        -208
+      ],
+      "id": "3c7d2eac-56bf-4096-a3fe-b8172beaf2a2",
+      "name": "Code in JavaScript"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "c46c0a74-c7a0-4570-aa9d-23fe9e0ec118",
+              "name": "title",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "b2a1a49b-5975-4e23-b084-21839130d89c",
+              "name": "link",
+              "value": "={{ $json.link }}",
+              "type": "string"
+            },
+            {
+              "id": "e41b8945-e760-47fd-bf54-ab4f3fa38533",
+              "name": "channel",
+              "value": "={{ $json.channel }}",
+              "type": "string"
+            },
+            {
+              "id": "17a41952-1d85-4e4e-b8b1-e0cfa5c1b3d1",
+              "name": "publishedDate",
+              "value": "={{ $json.publishedDate }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        560,
+        -208
+      ],
+      "id": "6807feb4-946e-444b-877e-b5c4ca5dfdfd",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "={{ $('Create spreadsheet').first().json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "",
+          "mode": "id",
+          "cachedResultName": "",
+          "cachedResultUrl": ""
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        768,
+        -208
+      ],
+      "id": "e048cdec-79c8-4074-b570-63f1545a0aed",
+      "name": "Append row in new sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pH3TVxLVuEt7LSmn",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "spreadsheet",
+        "title": "={{ $json.search + ' - ' + $now.toFormat('yyyy-MM-dd') }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -272,
+        -208
+      ],
+      "id": "58058d8f-467d-43ad-b6aa-a88d3c30950e",
+      "name": "Create spreadsheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "pH3TVxLVuEt7LSmn",
+          "name": "Google Sheets"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "move",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.spreadsheetId }}",
+          "mode": "id"
+        },
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1iGym_Q-Tn4wrQbCf7TznHY4e9EccImAl",
+          "mode": "list",
+          "cachedResultName": "n8n_youtube",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1iGym_Q-Tn4wrQbCf7TznHY4e9EccImAl"
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        -64,
+        -208
+      ],
+      "id": "9881b2d6-f10c-4118-9bb0-ce3c611e4d84",
+      "name": "Move to n8n_youtube folder",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "EPjI9NCOANqdMBKb",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Create spreadsheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Youtube search": {
+      "main": [
+        [
+          {
+            "node": "Code in JavaScript",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code in JavaScript": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Append row in new sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create spreadsheet": {
+      "main": [
+        [
+          {
+            "node": "Move to n8n_youtube folder",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Move to n8n_youtube folder": {
+      "main": [
+        [
+          {
+            "node": "Youtube search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "f98401ff-7553-4c45-9741-6bb6bb6e7357",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-12-17T18:02:45.943Z",
+      "createdAt": "2026-12-17T18:02:45.943Z",
+      "role": "workflow:owner",
+      "workflowId": "uhT6yjF60r0qWeU8",
+      "projectId": "7jNXHgiAtPda1pR0"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
