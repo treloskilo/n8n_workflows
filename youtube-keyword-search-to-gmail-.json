@@ -1,0 +1,152 @@
+{
+  "updatedAt": "2026-12-17T15:40:57.000Z",
+  "createdAt": "2026-12-17T14:35:12.983Z",
+  "id": "wi4L51DuV7QHSPD7",
+  "name": "YouTube Keyword Search to Gmail",
+  "active": false,
+  "isArchived": true,
+  "nodes": [
+    {
+      "parameters": {
+        "formTitle": "YouTube Search",
+        "formDescription": "Type the keywords to search for on YouTube. Results will be emailed to you.",
+        "formFields": {
+          "values": [
+            {
+              "fieldLabel": "keywords",
+              "placeholder": "e.g. n8n automation tutorial",
+              "requiredField": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "7b6befe3-0ce5-48a9-9eb6-5bdb959ab358",
+      "name": "Form Trigger",
+      "type": "n8n-nodes-base.formTrigger",
+      "typeVersion": 2.2,
+      "position": [
+        -256,
+        -112
+      ],
+      "webhookId": "8bcd64c5-3357-4237-85ab-79736f2b146e"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "limit": 10,
+        "filters": {
+          "q": "={{ $json.keywords }}"
+        },
+        "options": {}
+      },
+      "id": "fe1d5a0e-86df-402a-929e-539f0e1fe057",
+      "name": "YouTube Search",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        -16,
+        -112
+      ],
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "d6IBsslv6Xll5nMk",
+          "name": "YouTube account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "const keywords = $('Form Trigger').first().json.keywords;\nconst esc = s => String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');\n\nconst rows = $input.all().map(i => {\n  const v = i.json;\n  const id = (v.id && v.id.videoId) ? v.id.videoId : v.id;\n  const url = `https://www.youtube.com/watch?v=${id}`;\n  const thumb = v.snippet?.thumbnails?.medium?.url || '';\n  return `<tr>` +\n    `<td style='padding:8px'><a href='${url}'><img src='${thumb}' width='160' style='border-radius:6px'></a></td>` +\n    `<td style='padding:8px;vertical-align:top'>` +\n    `<a href='${url}' style='font-size:16px;font-weight:bold;color:#cc0000;text-decoration:none'>${esc(v.snippet?.title)}</a><br>` +\n    `<span style='color:#666;font-size:13px'>${esc(v.snippet?.channelTitle)}</span><br>` +\n    `<a href='${url}' style='font-size:12px;color:#1a0dab'>${url}</a>` +\n    `</td></tr>`;\n}).join('');\n\nconst html = `<div style='font-family:Arial,sans-serif;max-width:640px'>` +\n  `<h2>YouTube results for \"${esc(keywords)}\"</h2>` +\n  `<table cellspacing='0' cellpadding='0'>${rows}</table>` +\n  `</div>`;\n\nreturn [{ json: { html, keywords } }];"
+      },
+      "id": "901039e6-bcd3-4d2b-ac4e-2460110f98e3",
+      "name": "Build HTML",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        -112
+      ]
+    },
+    {
+      "parameters": {
+        "sendTo": "seremvas76@gmail.com",
+        "subject": "={{ 'YouTube results: ' + $json.keywords }}",
+        "message": "={{ $json.html }}",
+        "options": {}
+      },
+      "id": "39d82233-4113-411d-98ab-ac8cfcceefde",
+      "name": "Send Gmail",
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        464,
+        -112
+      ],
+      "webhookId": "c27cb51c-17cc-4b2c-a91e-69ddbfb03c4a",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "WBaGzd89qjgz8bxH",
+          "name": "Gmail account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Form Trigger": {
+      "main": [
+        [
+          {
+            "node": "YouTube Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "YouTube Search": {
+      "main": [
+        [
+          {
+            "node": "Build HTML",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Build HTML": {
+      "main": [
+        [
+          {
+            "node": "Send Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "4880ef29-1053-40e7-9323-cbd188152c25",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-12-17T14:35:12.984Z",
+      "createdAt": "2026-12-17T14:35:12.984Z",
+      "role": "workflow:owner",
+      "workflowId": "wi4L51DuV7QHSPD7",
+      "projectId": "7jNXHgiAtPda1pR0"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
