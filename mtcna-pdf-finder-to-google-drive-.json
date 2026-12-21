@@ -1,0 +1,276 @@
+{
+  "updatedAt": "2026-12-20T17:16:37.105Z",
+  "createdAt": "2026-12-20T16:46:11.231Z",
+  "id": "nD4mCO5Vsmzeklfz",
+  "name": "MTCNA PDF Finder to Google Drive",
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "ae7184a3-c6dc-4ea8-b54a-c758cceb9737",
+      "name": "Manual Trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -720,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const queries = [\n  // Official MikroTik sources\n  'site:mikrotik.com MTCNA outline filetype:pdf',\n  'site:mikrotik.com training \"MTCNA\" filetype:pdf',\n  'site:help.mikrotik.com RouterOS filetype:pdf',\n  'site:wiki.mikrotik.com filetype:pdf',\n\n  // Exact phrase + title match\n  '\"MTCNA\" intitle:guide filetype:pdf',\n  'intitle:\"MTCNA\" \"study guide\" filetype:pdf',\n  '\"MikroTik Certified Network Associate\" filetype:pdf',\n  '\"MTCNA\" \"lab\" OR \"labs\" OR \"workbook\" filetype:pdf',\n\n  // Topic-based (the exam covers these)\n  'MikroTik RouterOS \"MTCNA\" firewall NAT filetype:pdf',\n  'MikroTik RouterOS \"MTCNA\" DHCP bridge wireless filetype:pdf',\n  'MikroTik \"MTCNA\" subnetting routing filetype:pdf',\n  'MikroTik \"MTCNA\" queues \"Winbox\" filetype:pdf',\n\n  // Training providers and universities (often free handouts)\n  '\"MTCNA\" course notes site:edu filetype:pdf',\n  '\"MTCNA\" presentation slides filetype:pdf'\n];\nreturn queries.map(q => ({ json: { q } }));"
+      },
+      "id": "1b5f5dd8-1130-4567-b7a9-7f4287b89f8d",
+      "name": "Queries",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -496,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search.json",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "serpApi",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "engine",
+              "value": "google"
+            },
+            {
+              "name": "q",
+              "value": "={{ $json.q }}"
+            },
+            {
+              "name": "num",
+              "value": "20"
+            },
+            {
+              "name": "api_key",
+              "value": "YOUR_SERPAPI_KEY"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "26e5c9e8-fa17-4100-ba5c-dfe9aabb5117",
+      "name": "SerpAPI Search",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -272,
+        -224
+      ],
+      "credentials": {
+        "serpApi": {
+          "id": "cbeg6B9GGeKg2E6D",
+          "name": "SerpApi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "organic_results",
+        "options": {}
+      },
+      "id": "ba65cbf9-8b36-419d-9193-f1ef95231366",
+      "name": "Split Results",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -48,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const seen = new Set();\nconst out = [];\nfor (const item of $input.all()) {\n  const link = item.json.link || '';\n  if (!/\\.pdf($|\\?)/i.test(link)) continue;\n  if (seen.has(link)) continue;\n  seen.add(link);\n  out.push({ json: { link, title: item.json.title || '' } });\n}\nreturn out;"
+      },
+      "id": "576f0a17-b293-4b41-af7b-74747fbbc6a3",
+      "name": "Filter PDFs and Dedupe",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.link }}",
+        "options": {
+          "redirect": {
+            "redirect": {}
+          },
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "1e4215a6-2b21-4969-8bf8-edc28546870b",
+      "name": "Download PDF",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        384,
+        -224
+      ],
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "return $input.all().filter(i => i.binary && i.binary.data);"
+      },
+      "id": "72dea5ce-e49f-4e54-aa8c-177ae8f051ed",
+      "name": "Keep Successful Downloads",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        608,
+        -224
+      ]
+    },
+    {
+      "parameters": {
+        "name": "={{ $binary.data.fileName || ('mtcna-' + $itemIndex + '.pdf') }}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1AAU1iOR4vinxs61BlECCu98mGHYSqHJp",
+          "mode": "list",
+          "cachedResultName": "MTCNA",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1AAU1iOR4vinxs61BlECCu98mGHYSqHJp"
+        },
+        "options": {}
+      },
+      "id": "d37e6dfa-2b6f-4904-9654-44f7c0411ebf",
+      "name": "Upload to Drive (mtcna)",
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        832,
+        -224
+      ],
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "EPjI9NCOANqdMBKb",
+          "name": "Google Drive account"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "Manual Trigger": {
+      "main": [
+        [
+          {
+            "node": "Queries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Queries": {
+      "main": [
+        [
+          {
+            "node": "SerpAPI Search",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SerpAPI Search": {
+      "main": [
+        [
+          {
+            "node": "Split Results",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Results": {
+      "main": [
+        [
+          {
+            "node": "Filter PDFs and Dedupe",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter PDFs and Dedupe": {
+      "main": [
+        [
+          {
+            "node": "Download PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download PDF": {
+      "main": [
+        [
+          {
+            "node": "Keep Successful Downloads",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Keep Successful Downloads": {
+      "main": [
+        [
+          {
+            "node": "Upload to Drive (mtcna)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true
+  },
+  "pinData": {},
+  "versionId": "23275082-d0ad-41c1-bdb1-a8f07d0a54a8",
+  "activeVersionId": null,
+  "triggerCount": 0,
+  "shared": [
+    {
+      "updatedAt": "2026-12-20T16:46:11.243Z",
+      "createdAt": "2026-12-20T16:46:11.243Z",
+      "role": "workflow:owner",
+      "workflowId": "nD4mCO5Vsmzeklfz",
+      "projectId": "7jNXHgiAtPda1pR0"
+    }
+  ],
+  "activeVersion": null,
+  "tags": []
+}
