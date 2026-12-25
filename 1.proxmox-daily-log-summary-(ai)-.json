@@ -1,10 +1,10 @@
 {
-  "updatedAt": "2026-09-26T16:27:36.696Z",
+  "updatedAt": "2026-12-25T10:59:50.000Z",
   "createdAt": "2026-09-26T14:51:15.322Z",
   "id": "QxQdpWh7rXEquNLq",
   "name": "1.Proxmox Daily Log Summary (AI)",
   "active": false,
-  "isArchived": false,
+  "isArchived": true,
   "nodes": [
     {
       "parameters": {
@@ -499,7 +499,7 @@
     "templateCredsSetupCompleted": true
   },
   "pinData": {},
-  "versionId": "d40aaaaf-0fc2-4719-ae30-762d80ffa21e",
+  "versionId": "ce8ade92-87f7-435c-adbc-7284f2196d49",
   "activeVersionId": null,
   "triggerCount": 1,
   "shared": [
