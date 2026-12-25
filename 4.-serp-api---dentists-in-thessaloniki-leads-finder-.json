@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2025-11-22T16:53:01.376Z",
+  "updatedAt": "2026-12-25T11:07:29.299Z",
   "createdAt": "2025-11-22T16:53:01.376Z",
   "id": "0k8ABWDK9TyOUdHe",
   "name": "4. Serp api - dentists in thessaloniki leads finder",
@@ -317,7 +317,7 @@
               "id": "04f4cbfd-8d9c-4b12-aed0-ec8cea84944d",
               "name": "Topic",
               "type": "string",
-              "value": "dentist in thessaloniki"
+              "value": "diabetologists in Athens"
             }
           ]
         },
@@ -598,7 +598,7 @@
     "templateCredsSetupCompleted": true
   },
   "pinData": {},
-  "versionId": "d1530c42-ffbb-44d2-8cb6-f73900c6035a",
+  "versionId": "d62faf89-7eb7-4e6b-b45f-6a4b2c4d39ac",
   "activeVersionId": null,
   "triggerCount": 0,
   "shared": [
