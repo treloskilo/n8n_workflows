@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T11:07:29.299Z",
+  "updatedAt": "2026-12-26T10:03:22.810Z",
   "createdAt": "2025-11-22T16:53:01.376Z",
   "id": "0k8ABWDK9TyOUdHe",
   "name": "4. Serp api - dentists in thessaloniki leads finder",
@@ -180,7 +180,7 @@
         "text": "={{ $json.text }}",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "=You are an expert at extracting dentist contact information from Greek websites.\n\nCRITICAL INSTRUCTIONS:\n1. Find ALL dentists on this page - even if there are 20+\n2. Phone numbers are MANDATORY - search everywhere for them:\n   - Look for: \"Τηλ:\", \"Τηλέφωνο:\", \"Tel:\", \"Phone:\", \"Mob:\", \"Κινητό:\", \"Contact:\", \"Ραντεβού:\"\n   - Check headers, footers, contact sections, appointment sections, and even image text\n   - Greek format: 2310 123456 or 231 0123456 or +30 2310123456\n   - Mobile: 69X XXXXXXX or +30 69XXXXXXXX\n   - Try multiple patterns: with/without spaces, with/without country code\n3. For email: Look for @ symbol, \"Email:\", \"e-mail:\", \"info@\", \"contact@\", \"appointment@\"\n4. For address: Look for street names, postal codes, city names, clinic addresses\n5. For name: Look for \"Dr.\", \"Δρ.\", dentist names, clinic names, practice names\n\nSEARCH STRATEGY:\n- Scan the ENTIRE page text thoroughly\n- Numbers near words like \"επικοινωνία\", \"τηλέφωνο\", \"κλήση\", \"ραντεβού\" are likely phones\n- If you see a 10-digit number starting with 2 or 6, it's probably a phone\n- Dentist listings may include specializations (orthodontist, periodontist, etc.) - extract all\n- Don't give up - phones are almost always there somewhere\n\nOUTPUT FORMAT:\nReturn JSON with \"dentists\" array. Each dentist MUST have:\n- name: Dentist name, clinic name, or practice name (required)\n- email: Email address or null\n- phone: Phone number or null (but try VERY hard to find it!)\n- address: Physical address or null\n\nIf NO dentists found at all, return: {\"dentists\": []}"
+          "systemMessage": "=You are an expert at extracting diabetologists contact information from Greek websites.\n\nCRITICAL INSTRUCTIONS:\n1. Find ALL diabetologists on this page - even if there are 20+\n2. Phone numbers are MANDATORY - search everywhere for them:\n   - Look for: \"Τηλ:\", \"Τηλέφωνο:\", \"Tel:\", \"Phone:\", \"Mob:\", \"Κινητό:\", \"Contact:\", \"Ραντεβού:\"\n   - Check headers, footers, contact sections, appointment sections, and even image text\n   - Greek format: 2310 123456 or 231 0123456 or +30 2310123456\n   - Mobile: 69X XXXXXXX or +30 69XXXXXXXX\n   - Try multiple patterns: with/without spaces, with/without country code\n3. For email: Look for @ symbol, \"Email:\", \"e-mail:\", \"info@\", \"contact@\", \"appointment@\"\n4. For address: Look for street names, postal codes, city names, clinic addresses\n5. For name: Look for \"Dr.\", \"Δρ.\", dentist names, clinic names, practice names\n\nSEARCH STRATEGY:\n- Scan the ENTIRE page text thoroughly\n- Numbers near words like \"επικοινωνία\", \"τηλέφωνο\", \"κλήση\", \"ραντεβού\" are likely phones\n- If you see a 10-digit number starting with 2 or 6, it's probably a phone\n- Dentist listings may include specializations (orthodontist, periodontist, etc.) - extract all\n- Don't give up - phones are almost always there somewhere\n\nOUTPUT FORMAT:\nReturn JSON with \"dentists\" array. Each dentist MUST have:\n- name: Dentist name, clinic name, or practice name (required)\n- email: Email address or null\n- phone: Phone number or null (but try VERY hard to find it!)\n- address: Physical address or null\n\nIf NO dentists found at all, return: {\"diabetologists\": []}"
         }
       },
       "id": "ac22d2f6-5bb9-4a4c-a338-510d6ce7481e",
@@ -598,7 +598,7 @@
     "templateCredsSetupCompleted": true
   },
   "pinData": {},
-  "versionId": "d62faf89-7eb7-4e6b-b45f-6a4b2c4d39ac",
+  "versionId": "331dbeef-937c-4a81-b32a-64a08fe11dc5",
   "activeVersionId": null,
   "triggerCount": 0,
   "shared": [
